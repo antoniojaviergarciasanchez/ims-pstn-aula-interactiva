@@ -2,7 +2,7 @@
 
 Sitio didáctico en español, sin compilación. Los archivos publicables están en `dist/`.
 
-Incluye recorrido de 16 pasos, cuatro iniciadores de liberación, mapa de señalización y voz, laboratorio H.248, glosario y autoevaluación. El estado es local a la pestaña y no se envía a ningún servidor.
+Incluye flujogramas interactivos de establecimiento y liberación (descargables en SVG), recorrido de 16 pasos, cuatro iniciadores de liberación, mapa de señalización y voz, laboratorio H.248, glosario y autoevaluación. El estado es local a la pestaña y no se envía a ningún servidor.
 
 ## Vista local
 

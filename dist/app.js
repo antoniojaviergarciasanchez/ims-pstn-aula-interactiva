@@ -135,3 +135,22 @@ function renderQuiz(focus=false){
 setupTour();
 $$('.gateway-tabs button').forEach(b=>b.addEventListener('click',()=>setOperation(b.dataset.operation)));
 setOperation('add');$('#glossary-search').addEventListener('input',renderGlossary);renderGlossary();renderQuiz();
+
+// El flujograma comparte los pasos y las variantes del recorrido guiado.
+function setFlowView(view,focus=false){
+  const release=view==='release';
+  $('#flow-setup').hidden=release;$('#flow-release').hidden=!release;
+  $$('.flow-tabs button').forEach(b=>{const selected=b.dataset.flowView===view;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;if(selected&&focus)b.focus()});
+  $('#flow-download').href=release?'flujograma-liberacion.svg':'flujograma-establecimiento.svg';
+}
+$$('.flow-tabs button').forEach(b=>{
+  b.addEventListener('click',()=>setFlowView(b.dataset.flowView));
+  b.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const view=e.key==='Home'?'setup':e.key==='End'?'release':b.dataset.flowView==='setup'?'release':'setup';setFlowView(view,true)}});
+});
+$$('[data-flow-step]').forEach(node=>node.addEventListener('click',e=>{
+  e.preventDefault();
+  if(node.dataset.release){releaseMode=node.dataset.release;$('#release-mode').value=releaseMode;renderTranscript()}
+  goTo(Number(node.dataset.flowStep));
+  $('#recorrido').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  $('#step-title').setAttribute('tabindex','-1');$('#step-title').focus({preventScroll:true});
+}));

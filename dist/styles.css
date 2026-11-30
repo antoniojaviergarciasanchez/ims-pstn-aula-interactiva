@@ -8,3 +8,28 @@
 @media print{.site-header nav,.hero-actions,.lab-controls,.phase-tabs,.release-setting,.quiz-section,.search-box{display:none}.wrap{width:100%}.hero-art{display:none}.hero{display:block}.hero h1{font-size:36px}.gateway-section{background:white;color:#16343d}.gateway-copy p,.gateway-copy p strong,.gateway-note{color:#16343d}.lab-layout{display:block}.step-panel{border:0}.network-scroll{overflow:visible}.sources details:not([open])>*:not(summary){display:block}.transcript:not([open])>*:not(summary){display:block}section{break-inside:avoid}body{font-size:12pt}}
 /* Mantener el cuerpo de la explicación legible en todos los tamaños. */
 .principle-points p,.step-panel>p,.distinctions p,.gateway-copy>p,.section-heading>p,.quiz-feedback,.glossary-list p{font-size:1rem}
+
+/* Flujogramas del proceso: etapas enlazadas con el recorrido existente. */
+.flow-section{background:#f3f7f7;padding:60px 0 65px;scroll-margin-top:30px}
+.flow-shell{border:1px solid #d1dfdf;background:#fff;border-radius:14px;overflow:hidden}
+.flow-toolbar{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 22px;border-bottom:1px solid var(--line);background:#f9fbfa}
+.flow-tabs{display:flex;gap:7px}
+.flow-tabs button{padding:12px 17px;background:transparent;border-radius:6px;color:var(--muted);font-size:.94rem;font-weight:600}
+.flow-tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.flow-toolbar>a{font-size:.875rem;text-underline-offset:4px;white-space:nowrap;color:var(--teal)}
+.flow-context{font-size:1rem;color:var(--muted);padding:23px 26px 10px;max-width:1030px}
+.flow-scroll{overflow-x:auto;padding:5px 12px 0;scrollbar-width:thin}
+.process-diagram{width:100%;height:auto;min-width:960px;display:block}
+.flow-node{cursor:pointer;text-decoration:none}
+.flow-node:hover rect,.flow-node:focus rect{stroke-width:3;filter:brightness(.97)}
+.flow-node:focus{outline:none}
+.flow-node:focus-visible rect{stroke:#116c88;stroke-width:4}
+.flow-caption{display:flex;justify-content:center;gap:30px;font-size:.875rem;color:var(--muted);padding:0 20px 22px;flex-wrap:wrap}
+.flow-text{padding:17px 25px;border-top:1px solid var(--line);font-size:.94rem;color:var(--ink)}
+.flow-text summary{color:var(--teal);font-weight:600}
+.flow-text li{padding:5px 0;line-height:1.6;font-size:1rem;color:var(--muted)}
+.flow-text p{font-size:1rem;color:var(--muted)}
+.flow-footnote{padding:17px 26px;background:#f8fafa;border-top:1px solid var(--line);font-size:.875rem;line-height:1.6;color:var(--muted)}
+@media(max-width:900px){.site-header nav{gap:16px}.site-header nav a{font-size:.85rem}.flow-scroll:before{content:'Desliza horizontalmente para seguir las flechas.';display:block;font-size:.875rem;padding:10px;color:var(--muted)}.flow-toolbar{gap:12px}}
+@media(max-width:650px){.site-header nav a{display:none!important}.site-header nav a[href="#flujograma"]{display:block!important;white-space:nowrap;font-size:.875rem}.flow-section{padding:42px 0}.flow-toolbar{align-items:flex-start;flex-direction:column;padding:14px}.flow-tabs{width:100%}.flow-tabs button{padding:12px 10px;font-size:.875rem}.flow-context{padding:18px 18px 10px}.flow-scroll{padding-inline:6px}.flow-caption{gap:12px;font-size:.875rem;justify-content:flex-start;padding:15px 18px}.flow-text{padding:17px 18px}.flow-footnote{padding:17px 18px}.flow-text ol,.flow-text ul{padding-left:22px}}
+@media print{.flow-section{background:#fff;padding:20px 0}.flow-toolbar{display:none}.flow-scroll{overflow:visible}.process-diagram{min-width:0}.flow-scroll:before{display:none}.flow-section [role=tabpanel][hidden]{display:block!important}.flow-context,.flow-footnote,.flow-text{font-size:10pt}.flow-section [role=tabpanel]{break-inside:avoid}}
