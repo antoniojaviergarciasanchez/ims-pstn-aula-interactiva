@@ -113,7 +113,7 @@
   function revealRow(){
     const row=layout.find(r=>r.n===index);if(!row)return;
     const viewport=q('#seq-viewport'),scale=q('.sequence-paper').getBoundingClientRect().width/W;
-    const headerH=H*scale,top=row.y*scale,bottom=(row.y+row.height)*scale;
+    const headerH=q('#seq-header').getBoundingClientRect().height,top=row.y*scale,bottom=(row.y+row.height)*scale;
     const bodyHeight=viewport.clientHeight-headerH;
     if(top<viewport.scrollTop||bottom>viewport.scrollTop+bodyHeight){viewport.scrollTop=Math.max(0,top-20);}
   }
@@ -160,5 +160,6 @@
   q('#seq-go-release').addEventListener('click',()=>change(data.setup.length));q('#seq-download').addEventListener('click',download);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   q('#seq-viewport').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();change(index+(e.key==='ArrowDown'?1:-1))}});
+  q('#seq-viewport').addEventListener('sequenceviewchange',revealRow);
   renderDiagram();updateDetails();
 })();

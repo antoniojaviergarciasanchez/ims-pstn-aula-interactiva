@@ -14,6 +14,7 @@
   <script src="sequence-data.js" defer></script>
   <script src="sequence-incoming-data.js" defer></script>
   <script src="sequence.js" defer></script>
+  <script src="sequence-view.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#recorrido">Saltar al recorrido interactivo</a>
@@ -91,6 +92,10 @@
   <div class="section-heading"><div><span class="eyebrow">EL PÓSTER, PASO A PASO</span><h2>El diagrama de secuencia.</h2></div><p>Lee de arriba abajo. Cada columna es un elemento de red;<br class="desktop-only"> cada flecha es un mensaje o un flujo de voz.</p></div>
   <div class="sequence-shell">
     <div class="sequence-toolbar"><div class="sequence-playback"><button id="seq-play" class="button primary small">Reproducir</button><button id="seq-prev" class="button secondary small">Anterior</button><button id="seq-next" class="button dark small">Siguiente</button><button id="seq-reset" class="quiet-button">Reiniciar</button></div><div class="sequence-options"><label for="seq-speed">Ritmo</label><div class="select-wrap"><select id="seq-speed"><option value="5000">Pausado</option><option value="3000" selected>Normal</option><option value="1500">Rápido</option></select></div><button id="seq-download" class="text-link">Descargar SVG</button></div></div>
+    <div class="sequence-view-controls" role="group" aria-label="Vista del flujograma">
+      <div class="sequence-zoom-controls"><label for="seq-zoom">Zoom</label><button id="seq-zoom-out" class="zoom-button" aria-label="Reducir zoom" title="Reducir zoom (−)">−</button><input id="seq-zoom" type="range" min="10" max="250" step="1" value="100" aria-label="Porcentaje de zoom"><button id="seq-zoom-in" class="zoom-button" aria-label="Ampliar zoom" title="Ampliar zoom (+)">+</button><output id="seq-zoom-value" for="seq-zoom">100 %</output><button id="seq-fit" class="button secondary small" title="Ajustar todo el ancho del diagrama (0)">Ajustar ancho</button></div>
+      <button id="seq-fullscreen" class="button dark small" aria-pressed="false" aria-controls="seq-viewport">Pantalla completa</button><span id="seq-view-status" class="sr-only" role="status"></span>
+    </div>
     <div class="sequence-scenario"><label for="seq-scenario">Quién inicia el cierre</label><div class="select-wrap"><select id="seq-scenario"><option value="ims">Usuario IMS</option><option value="pstn">Usuario PSTN</option><option value="network">Red IMS (S-CSCF)</option><option value="mgcf">MGCF</option></select></div><button id="seq-go-release" class="text-link">Ir al cierre</button><label class="sequence-all"><input type="checkbox" id="seq-all"> Ver secuencia completa</label></div>
     <div id="seq-phases" class="sequence-phases" role="group" aria-label="Fases del diagrama de secuencia"></div>
     <p class="sequence-hint">Pulsa una flecha o un bloque azul para detenerte y entenderlo. Las líneas verticales mantienen la posición de cada elemento durante toda la llamada.</p>
