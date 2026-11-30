@@ -161,5 +161,6 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   q('#seq-viewport').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();change(index+(e.key==='ArrowDown'?1:-1))}});
   q('#seq-viewport').addEventListener('sequenceviewchange',revealRow);
+  q('#seq-viewport').addEventListener('sequencepanstart',pause);
   renderDiagram();updateDetails();
 })();
