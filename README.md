@@ -11,6 +11,7 @@ Web didáctica en español que integra ambos sentidos de llamada con SIP, ISUP y
 - IMS a PSTN: 51 registros de establecimiento y cuatro variantes de cierre.
 - PSTN a IMS: 42 registros de establecimiento y dos variantes de cierre.
 - Laboratorio H.248, glosario contextual y cinco preguntas por sentido.
+- Pantalla completa para clase, zoom del 10 al 250 %, ajuste al ancho y salida con Esc. Si el navegador no ofrece pantalla completa, se abre una vista que ocupa la ventana.
 - Vista adaptable, navegación con teclado y soporte de movimiento reducido.
 
 ## Uso local
@@ -37,6 +38,7 @@ Los archivos publicables están en `dist/`. GitHub Pages sirve una copia de esa 
 | `dist/learning-data.js` | Contenido IMS a PSTN |
 | `dist/incoming-tour.js` | Contenido PSTN a IMS |
 | `dist/sequence.js` | Motor compartido de los diagramas |
+| `dist/sequence-view.js` | Pantalla completa y zoom compartidos |
 | `dist/sequence-data.js` | Mensajes IMS a PSTN |
 | `dist/sequence-incoming-data.js` | Mensajes PSTN a IMS |
 
