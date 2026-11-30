@@ -12,6 +12,7 @@ Web didáctica en español que integra ambos sentidos de llamada con SIP, ISUP y
 - PSTN a IMS: 42 registros de establecimiento y dos variantes de cierre.
 - Laboratorio H.248, glosario contextual y cinco preguntas por sentido.
 - Pantalla completa para clase, zoom del 10 al 250 %, ajuste al ancho y salida con Esc. Si el navegador no ofrece pantalla completa, se abre una vista que ocupa la ventana.
+- Desplazamiento horizontal y vertical arrastrando con el ratón, también en pantalla completa. Un clic selecciona un mensaje; arrastrar pausa la reproducción y conserva el paso seleccionado.
 - Vista adaptable, navegación con teclado y soporte de movimiento reducido.
 
 ## Uso local

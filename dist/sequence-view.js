@@ -7,8 +7,10 @@
   const slider=q('#seq-zoom'),out=q('#seq-zoom-value'),fullButton=q('#seq-fullscreen');
   const W=1440,HEADER=124,MIN=10,MAX=250;
   let mode='auto',percent=100,presenting=false,nativeEntered=false,previousFocus=null,background=[],resizeFrame=0;
+  let drag=null,suppressDragClick=false;
   const savedAttrs=new Map(['role','aria-modal','aria-label'].map(a=>[a,shell.getAttribute(a)]));
   function updateZoom(){
+    endPan();
     const oldWidth=paper.getBoundingClientRect().width;
     const width=mode==='fit'?viewport.clientWidth:mode==='auto'?Math.max(1240,viewport.clientWidth):W*percent/100;
     const ratio=oldWidth?width/oldWidth:1;
@@ -30,6 +32,7 @@
     q('#seq-zoom-in').disabled=percent>=MAX;
     q('#seq-fit').setAttribute('aria-pressed',String(mode==='fit'));
     viewport.dispatchEvent(new Event('sequenceviewchange'));
+    updatePanAvailability();
   }
   function setZoom(value){mode='manual';percent=Math.max(MIN,Math.min(MAX,value));updateZoom()}
   function fit(){mode='fit';updateZoom();viewport.scrollLeft=0}
@@ -45,6 +48,7 @@
   }
   function finishPresentation(){
     if(!presenting)return;
+    endPan();
     presenting=false;nativeEntered=false;
     shell.classList.remove('is-presenting');document.documentElement.classList.remove('sequence-presentation-open');
     for(const [element,inert]of background)element.inert=inert;background=[];
@@ -77,6 +81,54 @@
       }
     }
   }
+  function updatePanAvailability(){
+    const canPan=viewport.scrollWidth>viewport.clientWidth+1||viewport.scrollHeight>viewport.clientHeight+1;
+    viewport.classList.toggle('can-pan',canPan);
+    q('#seq-pan-hint').hidden=!canPan;
+    if(!canPan)endPan();
+  }
+  function endPan(){
+    if(!drag)return;
+    const finished=drag;drag=null;
+    if(finished.active)suppressDragClick=true;
+    viewport.classList.remove('is-panning');
+    if(viewport.hasPointerCapture(finished.id))viewport.releasePointerCapture(finished.id);
+  }
+  viewport.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||e.ctrlKey||e.metaKey||e.altKey)return;
+    suppressDragClick=false;
+    const bounds=viewport.getBoundingClientRect();
+    const x=e.clientX-bounds.left-viewport.clientLeft,y=e.clientY-bounds.top-viewport.clientTop;
+    if(x<0||y<0||x>=viewport.clientWidth||y>=viewport.clientHeight||!paper.contains(e.target))return;
+    updatePanAvailability();if(!viewport.classList.contains('can-pan'))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop,active:false};
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!(e.buttons&1)){endPan();return}
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.active){
+      if(Math.hypot(dx,dy)<6)return;
+      drag.active=true;suppressDragClick=true;
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add('is-panning');
+      viewport.dispatchEvent(new Event('sequencepanstart'));
+      viewport.focus({preventScroll:true});
+    }
+    e.preventDefault();
+    viewport.scrollLeft=drag.left-dx;
+    viewport.scrollTop=drag.top-dy;
+  },{passive:false});
+  window.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)endPan()});
+  window.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)endPan()});
+  viewport.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)endPan()});
+  window.addEventListener('blur',endPan);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)endPan()});
+  viewport.addEventListener('click',e=>{
+    if(suppressDragClick&&e.detail>0){suppressDragClick=false;e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  viewport.addEventListener('dragstart',e=>{if(drag)e.preventDefault()});
+  if('ResizeObserver'in window)new ResizeObserver(updatePanAvailability).observe(paper);
   q('#seq-zoom-in').addEventListener('click',()=>setZoom(percent+10));
   q('#seq-zoom-out').addEventListener('click',()=>setZoom(percent-10));
   slider.addEventListener('input',()=>setZoom(Number(slider.value)));

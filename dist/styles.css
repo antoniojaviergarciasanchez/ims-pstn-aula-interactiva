@@ -38,3 +38,8 @@ body[data-direction=incoming] .sequence-shell .seq-protocol-h248 .seq-arrow{stro
 @media print{.sequence-view-controls{display:none}.sequence-paper{width:100%!important}.sequence-shell.is-presenting{position:static;height:auto;display:block;overflow:visible}.sequence-presentation-open,.sequence-presentation-open body{overflow:visible}}
 .sequence-header.is-compact{height:calc(var(--sequence-scale,1)*31px);overflow:hidden}.sequence-header.is-compact svg{transform:translateY(-75%)}
 @media print{.sequence-header.is-compact{height:auto;overflow:visible}.sequence-header.is-compact svg{transform:none}}
+/* Arrastre con ratón: el clic breve sigue seleccionando el mensaje. */
+.sequence-pan-hint{font-size:.875rem;color:#526d80;white-space:nowrap}.sequence-viewport.can-pan,.sequence-viewport.can-pan .seq-row{cursor:grab}.sequence-viewport.can-pan .sequence-paper{user-select:none;-webkit-user-select:none}.sequence-viewport.is-panning,.sequence-viewport.is-panning *{cursor:grabbing!important}.sequence-viewport.is-panning .seq-row:hover:not(.is-current) .seq-row-bg{fill:transparent}
+@media(pointer:coarse){.sequence-pan-hint{display:none}}
+@media(max-width:650px){.sequence-pan-hint{font-size:.8rem}}
+@media print{.sequence-pan-hint{display:none}}
