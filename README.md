@@ -1,24 +1,56 @@
-# De IMS a PSTN · Aula de redes
+# IMS y PSTN · Aula de redes
 
-Sitio didáctico en español, sin compilación. Los archivos publicables están en `dist/`.
+Web didáctica en español que integra ambos sentidos de llamada con SIP, ISUP y Megaco/H.248. Sitio estático, sin compilación ni dependencias de JavaScript.
 
-Incluye un diagrama de secuencia con el aspecto del póster (columnas, líneas de vida, flechas y bloques azules), reproducción, selección de mensajes, vista por fases o completa y exportación SVG, recorrido de 16 pasos, cuatro iniciadores de liberación, mapa de señalización y voz, laboratorio H.248, glosario y autoevaluación. El estado es local a la pestaña y no se envía a ningún servidor.
+## Contenido
 
-## Vista local
+- Selector IMS a PSTN / PSTN a IMS, con enlaces compartibles por sentido.
+- Tabla comparativa de los dos escenarios.
+- Dos recorridos guiados de 16 pasos con mapas de control y medios.
+- Diagramas dinámicos con la disposición y los colores de cada póster: reproducción, selección de mensajes, fases, vista completa y descarga SVG.
+- IMS a PSTN: 51 registros de establecimiento y cuatro variantes de cierre.
+- PSTN a IMS: 42 registros de establecimiento y dos variantes de cierre.
+- Laboratorio H.248, glosario contextual y cinco preguntas por sentido.
+- Vista adaptable, navegación con teclado y soporte de movimiento reducido.
 
-Servir `dist/` con cualquier servidor estático o abrir `dist/index.html` en un navegador. Las fuentes de Google son opcionales; existe una pila tipográfica local de respaldo.
+## Uso local
 
-## Material de base
+Abre `dist/index.html` o sirve la carpeta `dist` con cualquier servidor estático:
 
-`dist/poster-original.pdf`: IMS to PSTN Call Flow Poster, EventHelix / EventStudio, 24 de febrero de 2013. Las explicaciones son una adaptación educativa y los intercambios se agrupan. Las notas y referencias primarias están al final de la página.
+```sh
+python3 -m http.server 8000 --directory dist
+```
 
-## Archivos
+Abre `http://localhost:8000/`. La URL `?direction=incoming` selecciona PSTN a IMS; `?direction=outgoing` selecciona IMS a PSTN. Las interacciones son locales a la pestaña. Las fuentes de Google son opcionales y tienen alternativas del sistema.
 
-- `dist/index.html`: estructura y material explicativo.
-- `dist/styles.css`: diseño responsive, accesibilidad, impresión y movimiento reducido.
-- `dist/app.js`: recorrido, mapa, laboratorio, búsqueda y autoevaluación.
-- `dist/learning-data.js`: glosario, preguntas y variantes de liberación.
-- `.openai/hosting.json`: configuración de Sites.
+## Publicación
 
-- `dist/sequence-data.js`: mensajes, acciones y variantes de cierre del póster.
-- `dist/sequence.js`: renderizado y controles del diagrama de secuencia.
+Los archivos publicables están en `dist/`. GitHub Pages sirve una copia de esa carpeta desde la raíz de la rama `gh-pages`. La rama `main` conserva el código y la documentación. La configuración de Sites está en `.openai/hosting.json`.
+
+## Archivos principales
+
+| Archivo | Función |
+| --- | --- |
+| `dist/index.html` / `styles.css` | Interfaz, comparación y estilos compartidos |
+| `dist/direction.js` | Selección de sentido y contenido contextual |
+| `dist/app.js` | Recorridos, mapas, laboratorio, glosario y evaluación |
+| `dist/learning-data.js` | Contenido IMS a PSTN |
+| `dist/incoming-tour.js` | Contenido PSTN a IMS |
+| `dist/sequence.js` | Motor compartido de los diagramas |
+| `dist/sequence-data.js` | Mensajes IMS a PSTN |
+| `dist/sequence-incoming-data.js` | Mensajes PSTN a IMS |
+
+## Fuentes y criterio didáctico
+
+Pósteres de EventHelix / EventStudio, copyright © 2013 EventHelix.com:
+
+- `dist/poster-original.pdf`: *IMS Originating to PSTN ISUP Call*, 24 de febrero de 2013, seis páginas.
+- `dist/poster-pstn-ims.pdf`: *PSTN Subscriber to IMS Subscriber Call*, 10 de enero de 2013, cuatro páginas.
+
+Las explicaciones están adaptadas al español y algunos saltos SIP se agrupan. El diagrama sigue el orden gráfico de cada documento. Las notas de la web identifican las erratas del original: respuestas ADD rotuladas como peticiones, referencias incorrectas a participantes y la contradicción de la primera reserva del flujo PSTN a IMS.
+
+Se distingue el contexto H.248 C1 del contexto PDP del acceso y la señalización del transporte de voz. Los pósteres son escenarios históricos concretos; no representan todas las configuraciones posibles. La atribución y los derechos de los documentos originales se conservan.
+
+## Verificación
+
+Se comprueban la sintaxis JavaScript, los actores y estados de los datos de secuencia, ambos sentidos en navegador, los cierres, la exportación SVG y la adaptación a pantallas estrechas.

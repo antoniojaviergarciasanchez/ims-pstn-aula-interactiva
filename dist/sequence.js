@@ -1,17 +1,18 @@
 /* Diagrama de secuencia inspirado en la disposición del póster original. */
 (()=>{
   'use strict';
-  const data=window.SEQUENCE_DATA;
+  const incoming=window.CALL_DIRECTION==='incoming';
+  const data=incoming?window.SEQUENCE_INCOMING_DATA:window.SEQUENCE_DATA;
   const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
   const W=1440,H=124,SEP=1020;
   const xs=Object.fromEntries(data.actors.map((a,i)=>[a.id,84+i*144]));
   const actorName=id=>data.actors.find(a=>a.id===id)?.label||id;
   const phases=[...data.phases,{id:'release',label:'Liberación de la llamada'}];
-  const shortNames=['Encaminar','Preparar pasarela','Negociar recursos','Sonar','Conversar','Liberar'];
-  const scenarios={ims:'Cuelga el usuario IMS',pstn:'Cuelga el abonado PSTN',network:'Cierre iniciado por S-CSCF',mgcf:'Cierre iniciado por MGCF'};
-  const states={none:['Sin recursos reservados','Todavía no hay terminaciones asociadas a esta llamada.'],rtp:['C1 · solo RTP1','El extremo IP está reservado. Falta el extremo de circuitos.'],both:['C1 · RTP1 + TDM1','Ambas terminaciones están asociadas; su modo depende de la fase.'],live:['C1 · audio bidireccional','La pasarela permite la conversación en los dos sentidos.'],tdm:['C1 · solo TDM1','RTP1 ya se ha retirado. Falta liberar la terminación TDM.'],released:['Recursos liberados','C1 ha quedado vacío. El circuito físico TDM puede reutilizarse.']};
+  const shortNames=data.phaseShortLabels?[...data.phaseShortLabels,'Liberar']:['Encaminar','Preparar pasarela','Negociar recursos','Sonar','Conversar','Liberar'];
+  const scenarios=data.scenarioLabels||{ims:'Cuelga el usuario IMS',pstn:'Cuelga el abonado PSTN',network:'Cierre iniciado por S-CSCF',mgcf:'Cierre iniciado por MGCF'};
+  const states={none:['Sin recursos reservados','Todavía no hay terminaciones asociadas a esta llamada.'],rtp:['C1 · solo RTP1','C1 contiene la terminación de paquetes; no tiene una terminación TDM asociada en este paso.'],both:['C1 · RTP1 + TDM1','Ambas terminaciones están asociadas; su modo depende de la fase.'],live:['C1 · audio bidireccional','La pasarela permite la conversación en los dos sentidos.'],tdm:['C1 · solo TDM1','C1 contiene la terminación de circuitos; no tiene una terminación RTP asociada en este paso.'],released:['Recursos liberados','C1 ha quedado vacío. El circuito físico TDM puede reutilizarse.']};
   const labels={sip:'SIP',h248:'H.248',isup:'ISUP',media:'MEDIOS',action:'ACCIÓN LOCAL'};
-  let scenario='ims',index=0,all=false,clock=null,layout=[],downloadUrl=null,renderedPhase=null;
+  let scenario=data.defaultScenario||'ims',index=0,all=false,clock=null,layout=[],downloadUrl=null,renderedPhase=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sequence=()=>[...data.setup,...data.release[scenario]];
   function wrap(value,width,size=17){
@@ -30,12 +31,17 @@
   }
   function cell(x,y,w,h,label,size=16){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="white" stroke="#162735" stroke-width="1"/>${tx(x+w/2,y+h/2+6,[label],'',size,'middle','#162735')}`}
   function header(){
-    let s=`<rect x="12" y="1" width="1416" height="122" fill="white" stroke="#162735" stroke-width="1.2"/>${tx(22,25,['IMS Originating to PSTN ISUP Call · Megaco / H.248'],'',19,'start','#162735')}${tx(1416,25,[scenarios[scenario]],'',16,'end','#365b7d')}`;
+    let s=`<rect x="12" y="1" width="1416" height="122" fill="white" stroke="#162735" stroke-width="1.2"/>${tx(22,25,[data.title||'IMS Originating to PSTN ISUP Call · Megaco / H.248'],'',19,'start','#162735')}${tx(1416,25,[scenarios[scenario]],'',16,'end','#365b7d')}`;
+    if(incoming){
+      s+=cell(12,36,288,30,'PSTN')+cell(300,36,576,30,'Núcleo IMS')+cell(876,36,144,30,'UE llamado');
+      s+=cell(12,66,144,27,'Red de circuitos',14)+cell(156,66,144,27,'Pasarela de medios',14)+cell(300,66,144,27,'Interfaz PSTN',14)+cell(444,66,432,27,'Servidores CSCF',15)+cell(876,66,144,27,'Equipo de usuario',14);
+    }else{
     s+=cell(12,36,144,30,'UE llamante')+cell(156,36,288,30,'Núcleo IMS')+cell(444,36,432,30,'Interfaz PSTN')+cell(876,36,144,30,'Destino');
     s+=cell(12,66,144,27,'Equipo de usuario',14)+cell(156,66,144,27,'IMS visitada',14)+cell(300,66,144,27,'IMS de origen',14)+cell(444,66,288,27,'Señalización',15)+cell(732,66,144,27,'Medios',15)+cell(876,66,144,27,'Red de circuitos',14);
+    }
     data.actors.forEach((a,i)=>s+=cell(12+i*144,93,144,30,a.label,16));
     s+=cell(1020,36,408,87,'¿Qué está ocurriendo?',18);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cabecera: UE, P-CSCF, S-CSCF, BGCF, MGCF, IM-MGW y PSTN; explicaciones a la derecha" font-family="Arial, sans-serif">${s}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cabecera: ${esc(data.actors.map(a=>a.label).join(', '))}; explicaciones a la derecha" font-family="Arial, sans-serif">${s}</svg>`;
   }
   function makeLayout(entries){
     let y=0,previous=null;const rows=[],groups=[];
@@ -69,17 +75,19 @@
       const route=[r.from,...(r.via||[]),r.to].map(a=>xs[a]);
       route.slice(0,-1).forEach((x,i)=>{
         const target=route[i+1],d=`M${x} ${arrowY} L${target} ${arrowY}`;
-        s+=`<path class="seq-arrow" d="${d}" marker-end="url(#seq-tip)"${r.bidirectional?' marker-start="url(#seq-tip)"':''}/>`;
+        s+=`<path class="seq-arrow" d="${d}" marker-end="url(#seq-tip-${incoming?r.protocol:'blue'})"${r.bidirectional?` marker-start="url(#seq-tip-${incoming?r.protocol:'blue'})"`:''}/>`;
         if(active)s+=`<circle class="seq-moving-dot" r="4" fill="#063eae"><animateMotion dur="1.6s" repeatCount="indefinite" path="${d}"/></circle>`;
       });
       const paramLeft=Math.max(22,Math.min(SEP-220,Math.min(x1,x2)+3));
       s+=tx(paramLeft,arrowY+22,params,'seq-param',14);
     }
     s+=tx(1043,y+23,note,'seq-note',17);
-    if(exporting)return `<g>${s}</g>`;
-    return `<g class="seq-row${active?' is-current':''}" role="button" tabindex="0" data-seq-row="${n}" aria-label="Paso ${n+1}: ${esc(r.label)}. ${esc(actorName(r.from))} a ${esc(actorName(r.to))}. ${esc(r.note)}" aria-pressed="${active}"><title>${esc(r.label)}</title>${s}</g>`;
+    if(exporting)return `<g class="seq-protocol-${r.protocol}">${s}</g>`;
+    return `<g class="seq-row seq-protocol-${r.protocol}${active?' is-current':''}" role="button" tabindex="0" data-seq-row="${n}" aria-label="Paso ${n+1}: ${esc(r.label)}. ${esc(actorName(r.from))} a ${esc(actorName(r.to))}. ${esc(r.note)}" aria-pressed="${active}"><title>${esc(r.label)}</title>${s}</g>`;
   }
-  const defs='<defs><marker id="seq-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#248aff"/></marker></defs>';
+  const arrowColors={blue:'#248aff',sip:'#248aff',isup:'#248aff',h248:'#e32736',media:'#15834e'};
+  const defs='<defs>'+Object.entries(arrowColors).map(([key,color])=>`<marker id="seq-tip-${key}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${color}"/></marker>`).join('')+'</defs>';
+
   function svgBody(model,exporting=false){
     let s=defs+`<rect width="${W}" height="${model.height}" fill="white"/>`;
     data.actors.forEach(a=>s+=`<line class="seq-lifeline" x1="${xs[a.id]}" x2="${xs[a.id]}" y1="0" y2="${model.height}"/>`);
@@ -131,13 +139,17 @@
   }
   function download(){
     const model=makeLayout(sequence().map((r,n)=>({r,n})));
-    const css='.seq-lifeline{stroke:#5d94cb;stroke-width:1}.seq-arrow{stroke:#238aff;stroke-width:1.65;fill:none}.seq-label{fill:#062e94;font-size:18px;font-family:Arial,sans-serif}.seq-param{fill:#536e87;font-size:14px;font-family:monospace}.seq-note{fill:#3677ad;font-size:17px;font-family:Arial,sans-serif}.seq-section-title{fill:#13283d;font-size:18px;font-family:Arial,sans-serif}.seq-operation{fill:#278aff}.seq-row-bg{fill:none}';
+    let css='.seq-lifeline{stroke:#5d94cb;stroke-width:1}.seq-arrow{stroke:#238aff;stroke-width:1.65;fill:none}.seq-label{fill:#062e94;font-size:18px;font-family:Arial,sans-serif}.seq-param{fill:#536e87;font-size:14px;font-family:monospace}.seq-note{fill:#3677ad;font-size:17px;font-family:Arial,sans-serif}.seq-section-title{fill:#13283d;font-size:18px;font-family:Arial,sans-serif}.seq-operation{fill:#278aff}.seq-row-bg{fill:none}';
+    if(incoming)css+='.seq-protocol-h248 .seq-arrow{stroke:#e32736}.seq-protocol-h248 .seq-label{fill:#ca1928}.seq-protocol-media .seq-arrow{stroke:#15834e}.seq-protocol-media .seq-label{fill:#146d45}';
     const head=header().replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
     const body=svgBody(model,true).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${model.height+H}" viewBox="0 0 ${W} ${model.height+H}"><title>IMS a PSTN · ${esc(scenarios[scenario])}</title><desc>Adaptación didáctica del diagrama de secuencia EventHelix, 2013.</desc><style>${css}</style><g font-family="Arial,sans-serif">${head}</g><g transform="translate(0 ${H})">${body}</g></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${model.height+H}" viewBox="0 0 ${W} ${model.height+H}"><title>${incoming?'PSTN a IMS':'IMS a PSTN'} · ${esc(scenarios[scenario])}</title><desc>Adaptación didáctica del diagrama de secuencia EventHelix, 2013.</desc><style>${css}</style><g font-family="Arial,sans-serif">${head}</g><g transform="translate(0 ${H})">${body}</g></svg>`;
     if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
-    const a=document.createElement('a');a.href=downloadUrl;a.download=`ims-pstn-secuencia-${scenario}.svg`;document.body.appendChild(a);a.click();a.remove();
+    const a=document.createElement('a');a.href=downloadUrl;a.download=`${incoming?'pstn-ims':'ims-pstn'}-secuencia-${scenario}.svg`;document.body.appendChild(a);a.click();a.remove();
   }
+  q('#seq-scenario').innerHTML=Object.entries(scenarios).map(([value,label])=>`<option value="${value}">${esc(label)}</option>`).join('');
+  q('#seq-scenario').value=scenario;
+  if(incoming){const legend=document.createElement('div');legend.className='sequence-legend';legend.innerHTML='<span><i></i>SIP / ISUP</span><span><i class="red"></i>H.248</span><span><i class="green"></i>Medios</span>';q('#seq-viewport').before(legend)}
   q('#seq-phases').innerHTML=phases.map((p,i)=>`<button data-seq-phase="${p.id}" aria-pressed="${i===0}" title="${esc(p.label)}">${shortNames[i]}</button>`).join('');
   qa('[data-seq-phase]').forEach(b=>b.addEventListener('click',()=>change(sequence().findIndex(r=>r.phase===b.dataset.seqPhase))));
   q('#seq-play').addEventListener('click',play);q('#seq-next').addEventListener('click',()=>change(index+1));q('#seq-prev').addEventListener('click',()=>change(index-1));q('#seq-reset').addEventListener('click',()=>change(0));
