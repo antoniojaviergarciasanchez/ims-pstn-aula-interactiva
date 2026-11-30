@@ -2,7 +2,7 @@
 
 Sitio didáctico en español, sin compilación. Los archivos publicables están en `dist/`.
 
-Incluye flujogramas interactivos de establecimiento y liberación (descargables en SVG), recorrido de 16 pasos, cuatro iniciadores de liberación, mapa de señalización y voz, laboratorio H.248, glosario y autoevaluación. El estado es local a la pestaña y no se envía a ningún servidor.
+Incluye un diagrama de secuencia con el aspecto del póster (columnas, líneas de vida, flechas y bloques azules), reproducción, selección de mensajes, vista por fases o completa y exportación SVG, recorrido de 16 pasos, cuatro iniciadores de liberación, mapa de señalización y voz, laboratorio H.248, glosario y autoevaluación. El estado es local a la pestaña y no se envía a ningún servidor.
 
 ## Vista local
 
@@ -19,3 +19,6 @@ Servir `dist/` con cualquier servidor estático o abrir `dist/index.html` en un 
 - `dist/app.js`: recorrido, mapa, laboratorio, búsqueda y autoevaluación.
 - `dist/learning-data.js`: glosario, preguntas y variantes de liberación.
 - `.openai/hosting.json`: configuración de Sites.
+
+- `dist/sequence-data.js`: mensajes, acciones y variantes de cierre del póster.
+- `dist/sequence.js`: renderizado y controles del diagrama de secuencia.
